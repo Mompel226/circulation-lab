@@ -77,9 +77,21 @@
     var all = h('button', 'sp__all', '<span class="sp__ico" aria-hidden="true">▶▶</span> Play all'); all.type = 'button';
     var prog = h('div', 'sp__prog'); prog.setAttribute('aria-hidden', 'true');
     function stepEnd(i) { return i + 1 < STEPS.length ? STEPS[i + 1].t : END; }
+    /* Play all stays on a step until its words can be read, in an animation with no reading times of its own (no opts.flow)
+       (Daniel, 2 Dec 2026, of the step animations: "it goes too fast, and there's a lot to read"; then "Do the same in the other
+       labs"): IGCSE lines at 120 words a minute, IB and beyond lines at 240 while the IB-and-beyond switch shows them
+       (html.no-extras hides them). The picture holds its last frame meanwhile; a single step still stops where its motion stops */
+    function wordsOf(x) { return String(x).replace(/<[^>]*>/g, ' ').replace(/\*\*/g, '').split(/\s+/).filter(Boolean).length; }
+    function readOf(st) {
+      if (!st || st.p == null) return 0;
+      if (!Array.isArray(st.p)) return .5 * wordsOf(st.p);
+      var extra = !document.documentElement.classList.contains('no-extras');
+      return st.p.reduce(function (a, q) { return a + (q[0] === 'ig' ? .5 * wordsOf(q[1]) : extra ? .25 * wordsOf(q[1]) : 0); }, 0);
+    }
+    function holdOf(i) { return opts.flow ? 0 : Math.max(0, readOf(STEPS[i]) - (stepEnd(i) - STEPS[i].t)); }
     STEPS.forEach(function (st, i) {
       var sg = h('span', 'sp__seg', '<i></i>');
-      sg.style.flexGrow = Math.max(.5, stepEnd(i) - st.t).toFixed(2);
+      sg.style.flexGrow = Math.max(.5, stepEnd(i) - st.t + holdOf(i)).toFixed(2);
       sg.addEventListener('click', function () { goStep(i); });
       prog.appendChild(sg);
     });
@@ -112,7 +124,7 @@
     if (legend) side.appendChild(legend);
     side.appendChild(list);
 
-    var T = 0, playing = false, raf = null, last = null, started = false, stopAt = null;
+    var T = 0, playing = false, raf = null, last = null, started = false, stopAt = null, spent = [];
     /* Reduce motion: the step whose still is drawn (-1: none, the time T itself), and Play all's timer */
     var stillK = -1, slideT = null, allMode = false;
     function stillT(i) { var s = opts.stills, v = typeof s === 'function' ? s(i) : s ? s[i] : null; return v == null ? segEnd(i) : v; }
@@ -165,19 +177,25 @@
         slideT = null;
         if (!bar.isConnected) { stop(); return; }
         if (i + 1 < STEPS.length) slides(i + 1); else { playing = false; paint(T); }
-      }, Math.max(1500, (stepEnd(i) - STEPS[i].t) * 1000));
+      }, Math.max(1500, (stepEnd(i) - STEPS[i].t + holdOf(i)) * 1000));
     }
     function frame(ts) {
       if (!bar.isConnected) { stop(); return; }
       if (last == null) last = ts;
       var lim = stopAt == null ? END : stopAt;
-      T = Math.min(lim, T + Math.min(.1, (ts - last) / 1000) * (opts.rate ? opts.rate() : 1)); last = ts;
+      var dt = Math.min(.1, (ts - last) / 1000) * (opts.rate ? opts.rate() : 1), k = stepAt(T); last = ts;
+      /* Play all: a step whose words outlast its motion holds its last frame until they can be read (holdOf) */
+      if (stopAt === END && !opts.flow) {
+        spent[k] = (spent[k] || 0) + dt;
+        if (k + 1 < STEPS.length && T + dt >= STEPS[k + 1].t - 1e-3 && spent[k] < STEPS[k + 1].t - STEPS[k].t + holdOf(k)) { T = STEPS[k + 1].t - 2e-3; paint(T); raf = requestAnimationFrame(frame); return; }
+      }
+      T = Math.min(lim, T + dt);
       if (T >= lim) { playing = false; raf = null; paint(T); if (opts.onHold) opts.onHold(stepAt(T)); return; }
       paint(T);
       raf = requestAnimationFrame(frame);
     }
     function run(from, to, whole) {
-      stop(); started = true; stopAt = to; allMode = !!whole;
+      stop(); started = true; stopAt = to; allMode = !!whole; spent = [];
       if (opts.onStart) opts.onStart();
       /* Reduce motion: no movement, but the step's still (or, for Play all, every step's still in turn) */
       if (still()) { if (whole) slides(stepAt(from)); else { T = to; stillK = stepAt(to); paint(T); } return; }
