@@ -200,8 +200,8 @@
         return o; });
       if (narrow) {
         /* a phone: numbered pins in two narrow columns, the words in a band above the heart */
-        var P = L.pinLabels({ items: items, left: -38, right: 438, font: fontPx, top: VB.y + 8, bottom: VB.y + VB.h - 40, gap: 4 });
-        var B = L.pinBand(P.order, NV.x + 14, NV.y + 8, NV.w - 28, Math.round(fontPx * .92), 2);
+        var P = L.pinLabels({ items: items, left: -38, right: 438, font: fontPx, top: VB.y + 8, bottom: VB.y + VB.h - 40, gap: 4, frameL: NV.x, frameR: NV.x + NV.w });
+        var B = L.pinBand(P.order, NV.x + 18, NV.y + 16, NV.w - 36, Math.round(fontPx * .92), 2);
         gLab.innerHTML = '<rect x="' + NV.x + '" y="' + NV.y + '" width="' + NV.w + '" height="' + n2(bandH) + '" fill="#0D1A22"/>' + B.svg + P.svg;
       } else {
         /* names 4 units apart (6 until 18 Oct 2026): on a laptop the right margin's pulmonary vein, semilunar valve and left
@@ -257,7 +257,7 @@
         var NW = 568, k2 = w / NW;
         f = Math.round(Math.max(20, Math.min(30, 12.5 / k2)));
         var lines = Math.ceil(LABELS.length / 2);
-        bandH = lines * Math.round(f * .92) * 1.25 + Math.round(f * .92) * .6 + 18;
+        bandH = lines * Math.round(f * .92) * 1.25 + Math.round(f * .92) * .6 + 26;   /* 8 more: the band's words start 10 px under the picture's top (tools/edge-names.mjs, 9 Dec 2026) */
         NV = { x: -84, y: VB.y - bandH, w: NW, h: VB.h + bandH };
         svg.setAttribute('viewBox', NV.x + ' ' + NV.y + ' ' + NV.w + ' ' + NV.h);
         svg.querySelector('.cy__bg').setAttribute('x', NV.x); svg.querySelector('.cy__bg').setAttribute('y', NV.y);

@@ -916,7 +916,7 @@
       g.cell.innerHTML = '<circle cx="' + n2(pt[0]) + '" cy="' + n2(pt[1]) + '" r="15" class="ci__halo"/>' +
         '<g transform="translate(' + n2(pt[0]) + ',' + n2(pt[1]) + ') rotate(' + n2(ang) + ')"><ellipse rx="9.5" ry="6" fill="' + col + '" stroke="' + edge + '" stroke-width="1.6"/>' +
         '<ellipse rx="4.6" ry="2.4" fill="' + edge + '" opacity=".28"/></g>';
-      g.lab.innerHTML = L.labels({ items: ciLabelsAt(A.labels, s), left: 176, right: 544, font: fontPx, width: 156, top: 8, bottom: CI_H - 8, gap: 6 });
+      g.lab.innerHTML = L.labels({ items: ciLabelsAt(A.labels, s), left: 176, right: 544, font: fontPx, width: 146, top: 8, bottom: CI_H - 8, gap: 6 });   /* 146: the longest name ends 10 px inside the picture (tools/edge-names.mjs, 9 Dec 2026) */
       /* the read-outs */
       gauge.style.width = (s.P * 100).toFixed(1) + '%';
       gmark.style.left = (s.P * 100).toFixed(1) + '%';
@@ -1123,9 +1123,9 @@
         return;
       }
       /* a phone: the photograph fills the width, numbered pins at its edges, the words in a band above */
-      var P = L.pinLabels({ items: items, left: 176, right: 746, font: fontPx, top: 8, bottom: PU_H - 8, gap: 4 });
-      var bf = Math.round(fontPx * .92), bandH = Math.round(2 * bf * 1.25 + 22);
-      var B = L.pinBand(P.order, 136, -bandH + 8, 648, bf, 2);
+      var P = L.pinLabels({ items: items, left: 176, right: 746, font: fontPx, top: 8, bottom: PU_H - 8, gap: 4, frameL: 122, frameR: 798 });
+      var bf = Math.round(fontPx * .92), bandH = Math.round(2 * bf * 1.25 + 30);   /* 8 more: the band's words start 10 px under the picture's top (tools/edge-names.mjs, 9 Dec 2026) */
+      var B = L.pinBand(P.order, 140, -bandH + 16, 640, bf, 2);
       svg.setAttribute('viewBox', '122 ' + (-bandH) + ' 676 ' + (PU_H + bandH));
       gLab.innerHTML = '<rect x="0" y="' + (-bandH) + '" width="' + PU_W + '" height="' + (bandH + 18) + '" fill="#0D1A22"/>' + B.svg + P.svg;
     }

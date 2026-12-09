@@ -106,7 +106,8 @@
   function smax(a, b, k) { return -smin(-a, -b, k); }
   function fitType(D, bw, cL, cR, mL0, mR0, px) {
     var f = px * (bw + mL0 + mR0) / D, mL = mL0, mR = mR0;
-    for (var i = 0; i < 10; i++) { mL = Math.max(mL0, cL * .55 * f + 20); mR = Math.max(mR0, cR * .55 * f + 20); f = px * (bw + mL + mR) / D; }
+    /* each margin also holds the 10 px (.71 of the font) every name keeps from the picture's edge (tools/edge-names.mjs, 9 Dec 2026) */
+    for (var i = 0; i < 10; i++) { mL = Math.max(mL0, cL * .55 * f + 20 + f * 10 / 14); mR = Math.max(mR0, cR * .55 * f + 20 + f * 10 / 14); f = px * (bw + mL + mR) / D; }
     return { f: f, mL: mL, mR: mR };
   }
 

@@ -371,11 +371,33 @@
      opts: { items: [{ id, text, x, y, side: 'L'|'R', alts?, off?, opt?, pri?, keep? }], left: x of the left margin's inner edge,
              right: x of the right margin's inner edge, font, top, bottom, gap }
      returns the SVG markup. Text wraps to `width` units. */
+  /* a line's real width in the names' own font, measured once at 100 px and kept once the page's own font has loaded (a letter
+     counted .52 of the font was too narrow for many words, and a name then ended 4 to 7 px from the picture's side); without a page
+     (the Node tests), the old count */
+  var LW = {}, LWC = null, LWF = null;
+  function lineW(t, font) {
+    if (typeof document === 'undefined' || !document.body) return t.length * font * .52;
+    var v = LW[t];
+    if (v == null) {
+      if (!LWF) {
+        var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g'), tx = document.createElementNS(NS, 'text');
+        sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px';
+        g.setAttribute('class', 'lb'); tx.setAttribute('class', 'lb__txt'); tx.textContent = 'x'; g.appendChild(tx); sv.appendChild(g); document.body.appendChild(sv);
+        var cs = global.getComputedStyle(tx); LWF = Math.max(600, +cs.fontWeight || 500) + ' 100px ' + (cs.fontFamily || 'sans-serif'); document.body.removeChild(sv);   /* 600 at least: a film may draw its names bolder */
+      }
+      if (!LWC) LWC = document.createElement('canvas').getContext('2d');
+      LWC.font = LWF; v = LWC.measureText(t).width / 100;
+      if (!document.fonts || !document.fonts.check || document.fonts.check(LWF.replace('100px', '16px'))) LW[t] = v;
+    }
+    return v * font;
+  }
   function labels(o) {
-    var font = o.font || 16, lh = font * 1.18, gap = o.gap == null ? 5 : o.gap, out = '';
+    /* a margin's words wrap .71 of a font (10 px at 14 px) short of the width they are given, so the longest line ends that far inside
+       the picture's edge (tools/edge-names.mjs, 9 Dec 2026); o.edge: another room */
+    var font = o.font || 16, lh = font * 1.18, gap = o.gap == null ? 5 : o.gap, out = '', E = o.edge == null ? font * 10 / 14 : o.edge;
     function wrap(t, w) {
       var words = String(t).split(' '), lines = [], cur = '';
-      words.forEach(function (wd) { var tr = cur ? cur + ' ' + wd : wd; if (tr.length * font * .52 > w && cur) { lines.push(cur); cur = wd; } else cur = tr; });
+      words.forEach(function (wd) { var tr = cur ? cur + ' ' + wd : wd; if (lineW(tr, font) > Math.max(font * 3, w - E) && cur) { lines.push(cur); cur = wd; } else cur = tr; });
       if (cur) lines.push(cur);
       return lines;
     }
@@ -420,6 +442,10 @@
       it.forEach(function (x) {
         var n = order.length + 1, edge = side === 'L' ? o.left : o.right, dir = side === 'L' ? -1 : 1;
         var cx = edge + dir * (r + 8);
+        /* o.frameL / o.frameR: the picture's own edges; a pin keeps 10 px (.71 of a font) inside them, over the drawing's rim if it
+           must (pins had stood 1 px past a phone's picture; tools/edge-names.mjs, 9 Dec 2026) */
+        if (side === 'L' && o.frameL != null) cx = Math.max(cx, o.frameL + r + font * 10 / 14);
+        if (side === 'R' && o.frameR != null) cx = Math.min(cx, o.frameR - r - font * 10 / 14);
         var d = 'M' + f2(x.x) + ' ' + f2(x.y) + (Math.abs(x.ly - x.y) > .5 ? 'L' + f2(edge) + ' ' + f2(x.y) + 'L' + f2(edge + dir * 5) + ' ' + f2(x.ly) : '') + 'L' + f2(cx - dir * r) + ' ' + f2(x.ly);
         out += '<g class="lb lb--pin ' + x.cls + '" data-lab="' + esc(x.id || '') + '" opacity="' + x.op + '">' +
           '<path class="lb__halo" d="' + d + '"/><path class="lb__lead" d="' + d + '"/><circle class="lb__dot" cx="' + f2(x.x) + '" cy="' + f2(x.y) + '" r="' + (font * .16).toFixed(2) + '"/>' +

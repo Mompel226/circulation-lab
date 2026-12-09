@@ -316,8 +316,8 @@
       gHud.innerHTML = hudSvg(t);
       if (narrow) {
         /* a phone: numbered pins on the same ruled leaders, the words in a band above */
-        var P = L.pinLabels({ items: LAB, left: X0 - 50, right: X1 + 50, font: fontPx, top: 112, bottom: 470, gap: 4 });
-        var B = L.pinBand(P.order, NV.x + 16, NV.y + 8, NV.w - 32, Math.round(fontPx * .9), 2);
+        var P = L.pinLabels({ items: LAB, left: X0 - 50, right: X1 + 50, font: fontPx, top: 112, bottom: 470, gap: 4, frameL: NV.x, frameR: NV.x + NV.w });
+        var B = L.pinBand(P.order, NV.x + 20, NV.y + 16, NV.w - 40, Math.round(fontPx * .9), 2);
         gLab.innerHTML = B.svg + P.svg;
         var K = keySvg(t, NV.x + 20, NV.x + NV.w - 16, 486);
         gKey.innerHTML = K.svg;
@@ -359,7 +359,7 @@
         var NW = 640;
         f = Math.round(Math.max(22, Math.min(34, 12.5 / (w / NW))));
         var fb = Math.round(f * .9);
-        bandH = Math.ceil(LAB.length / 2) * fb * 1.25 + fb * .6 + 16;
+        bandH = Math.ceil(LAB.length / 2) * fb * 1.25 + fb * .6 + 24;   /* 8 more: the band's words start 10 px under the picture's top (tools/edge-names.mjs, 9 Dec 2026) */
         NV = { x: 160, y: -bandH, w: NW, h: NV ? NV.h : VB.h + bandH };
       } else {
         f = Math.round(Math.max(18, Math.min(26, 12.5 / (w / VB.w))));

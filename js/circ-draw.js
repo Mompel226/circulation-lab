@@ -1117,6 +1117,14 @@
       cam = v;
       svg.setAttribute('viewBox', f2(v.x) + ' ' + f2(v.y) + ' ' + f2(v.w) + ' ' + f2(v.h));
       layoutLabels();
+      /* the lens's caption ("the heart, cut open"), cut by the plate's edge when the plate flies to a part far from the heart, is
+         hidden until the view gives it 10 px of room (tools/edge-names.mjs, 9 Dec 2026) */
+      var capEl = lensG.querySelector('.cp__lenscap');
+      if (capEl) {
+        var R = svg.getBoundingClientRect(), q = capEl.getBoundingClientRect();
+        var cutC = q.width > 0 && (q.left < R.left + 10 || q.right > R.right - 10 || q.top < R.top + 10 || q.bottom > R.bottom - 10);
+        capEl.style.opacity = cutC ? '0' : '';
+      }
       if (opts.onView) opts.onView(isZoomed());
     }
     function flyTo(box, done) {
