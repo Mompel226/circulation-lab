@@ -1861,7 +1861,7 @@
         real.innerHTML = '<button type="button" class="jn__realb" aria-label="Enlarge: ' + esc(pic.cap) + '"><picture>' +
           '<source type="image/webp" srcset="' + base + '-900.webp ' + pic.w + 'w' + (pic.big ? ', ' + base + '-1400.webp 1400w' : '') + '" sizes="(max-width: 620px) 92vw, 380px">' +
           '<img src="' + base + '-900.jpg" srcset="' + base + '-900.jpg ' + pic.w + 'w' + (pic.big ? ', ' + base + '-1400.jpg 1400w' : '') + '" sizes="(max-width: 620px) 92vw, 380px" width="' + pic.w + '" height="' + pic.h + '" alt="' + esc(pic.alt) + '" loading="lazy" decoding="async"></picture></button>' +
-          '<figcaption><span class="jn__realk">Real</span> ' + esc(pic.cap) + ' <span class="jn__credit">' +
+          '<figcaption><span class="jn__realk">Real</span> ' + (window.Terms && Terms.caption ? Terms.caption(pic.cap) : esc(pic.cap)) + ' <span class="jn__credit">' +   /* its key words marked afresh (9 Dec 2026) */
           (pic.url ? '<a href="' + esc(pic.url) + '" target="_blank" rel="noopener">' + esc(pic.credit) + '</a>' : esc(pic.credit)) + '</span></figcaption>';
         var btn = real.querySelector('button'), im = real.querySelector('img');
         btn.addEventListener('click', function () {
